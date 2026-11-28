@@ -1,12 +1,6 @@
 return {
     -- Movement
     {
-        "kylechui/nvim-surround",
-        version = "^3.0.0",
-        event = vim.g.open_file_evt,
-        config = true,
-    },
-    {
         "rhysd/clever-f.vim",
         config = function()
             vim.keymap.set({ "n", "o", "x" }, "f", "<Plug>(clever-f-f)", { desc = "Clever: f" })
@@ -16,6 +10,7 @@ return {
         end,
         event = vim.g.open_file_evt,
     },
+    -- Flash movement with s, S, Alt-s
     {
         "folke/flash.nvim",
         opts = {

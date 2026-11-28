@@ -14,9 +14,6 @@ return {
                 local buf = args.buf
                 local filetype = args.match
 
-                -- you need some mechanism to avoid running on buffers that do not
-                -- correspond to a language (like oil.nvim buffers), this implementation
-                -- checks if a parser exists for the current language
                 local language = vim.treesitter.language.get_lang(filetype) or filetype
                 if not vim.treesitter.language.add(language) then
                     return
@@ -31,8 +28,6 @@ return {
 
                 -- replicate `indent = { enable = true }`
                 vim.bo[buf].indentexpr = "v:lua.require'nvim-treesitter'.indentexpr()"
-
-                -- `incremental_selection = { enable = true }` covered by 0.12.0
             end,
         })
     end,

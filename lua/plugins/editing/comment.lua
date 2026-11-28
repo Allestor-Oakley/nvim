@@ -12,6 +12,7 @@ return {
         end,
         event = vim.g.open_file_evt
     },
+    -- Make sure comment format suits the current programming language
     {
         'JoosepAlviste/nvim-ts-context-commentstring',
         event = vim.g.open_file_evt

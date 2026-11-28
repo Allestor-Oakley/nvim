@@ -15,6 +15,7 @@ if not (vim.uv or vim.loop).fs_stat(lazypath) then
 end
 vim.opt.rtp:prepend(lazypath)
 
+-- Global Options
 vim.g.mapleader = " "
 vim.g.maplocalleader = " "
 vim.g.ignoreftfold = { "nvcheatsheet", "neo-tree", "alpha", "telescopeprompt", "outline", "lazygit", "toggleterm" }
@@ -25,6 +26,7 @@ vim.g.flsize = require("plugins.components.user").Size.Float
 vim.g.CondaPrefixPath = require("plugins.components.user").CondaPrefixPath
 vim.g.PythonPath = require("plugins.components.user").PythonPath
 
+-- Setting up Lazy
 require("lazy").setup({
     spec = {
         { import = "plugins.ui" },

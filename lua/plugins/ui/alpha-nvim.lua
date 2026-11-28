@@ -1,4 +1,4 @@
--- Taken from alpha.themes.dashboard
+-- Taken from alpha.themes.dashboard, function for button
 local function button(sc, txt, keybind, keybind_opts)
     local sc_ = sc:gsub("%s", ""):gsub("SPC", "<leader>")
 
@@ -29,52 +29,10 @@ local function button(sc, txt, keybind, keybind_opts)
     }
 end
 
-local function get_logo(logo, color_list)
-    for i, v in ipairs(color_list) do
-        vim.api.nvim_set_hl(0, "StartLogo" .. i, { fg = v })
-    end
-    local lines = {}
-    for i, chars in ipairs(logo) do
-        local line = {
-            type = "text",
-            val = chars,
-            opts = {
-                hl = "StartLogo" .. i,
-                shrink_margin = false,
-                position = "center"
-            }
-        }
-        table.insert(lines, line)
-    end
-
-    return lines
-end
-
-local function get_stats(lazy_perf)
-    local plugins = " " .. #require("lazy").plugins() .. " plugins"
-    local date = os.date(" %a, %d %b %Y")
-    local spacer = "     "
-    local lazy_stat = " " .. lazy_perf .. "ms"
-    return date .. spacer .. " " .. plugins .. spacer .. lazy_stat
-end
-
-local function alpha_config()
-    -- setting up alpha.nvim
-    vim.cmd [[
-    autocmd User AlphaReady set laststatus=0
-    autocmd User AlphaClosed set laststatus=3
-    hi Normal guibg=NONE
-    hi CursorLineNr guibg=NONE
-    ]]
-
-    -- Highlight
-    vim.api.nvim_set_hl(0, "SectionPurple", { fg = "#C147E9", bg = nil })
-    vim.api.nvim_set_hl(0, "SectionWhite", { fg = "#abb2bf", bg = nil })
-
-    local section = {}
-
+-- Setting up logo (planet) with colors
+local function get_logo()
     -- 82 x 21
-    local logo_planet = {
+    local logo = {
         [[      ＿＿＿＿＿＿＿＿＿＿＿＿＿＿＿＿＿＿＿＿＿＿＿＿＿＿＿＿＿＿＿＿＿＿＿      ]],
         [[     ╱              '          .     @         #      ()       "  |         ╲     ]],
         [[    ╱   "      #           "             '                      - o -      0 ╲    ]],
@@ -97,7 +55,7 @@ local function alpha_config()
         [[     ╲  '   #     *        @           .     @     +        .   '     .  "  ╱     ]],
         [[      ￣￣￣￣￣￣￣￣￣￣￣￣￣￣￣￣￣￣￣￣￣￣￣￣￣￣￣￣￣￣￣￣￣￣￣      ]],
     }
-    local logo_colors = {
+    local color_list = {
         "#2D2671",
         "#352770",
         "#3C2870",
@@ -120,12 +78,38 @@ local function alpha_config()
         "#BC3665",
         "#C33764"
     }
-    local welcome_msg = "    [   Welcome back!   ]    "
-    local username = require("plugins.components.user").UserName
-    if username ~= nil then
-        welcome_msg = "    [   Welcome back, " .. username .. "!   ]    "
+    for i, v in ipairs(color_list) do
+        vim.api.nvim_set_hl(0, "StartLogo" .. i, { fg = v })
+    end
+    local logo_lines = {}
+    for i, chars in ipairs(logo) do
+        local line = {
+            type = "text",
+            val = chars,
+            opts = {
+                hl = "StartLogo" .. i,
+                shrink_margin = false,
+                position = "center"
+            }
+        }
+        table.insert(logo_lines, line)
     end
 
+    return logo_lines
+end
+
+
+-- Stats below the buttons (plugin count, date, lazy startuptime)
+local function get_stats(lazy_perf)
+    local plugins = " " .. #require("lazy").plugins() .. " plugins"
+    local date = os.date(" %a, %d %b %Y")
+    local spacer = "     "
+    local lazy_stat = " " .. lazy_perf .. "ms"
+    return date .. spacer .. " " .. plugins .. spacer .. lazy_stat
+end
+
+-- Main function to setting up alpha layout
+local function get_layout()
     -- Get possession last session
     local path = require("plugins.components.user").LastSessionTracker
     local file = io.open(path, "r")
@@ -136,8 +120,17 @@ local function alpha_config()
         io.close(file)
     end
 
-    section.logo = { type = "group", val = get_logo(logo_planet, logo_colors) }
-    section.buttons = {
+    -- Local variable
+    local welcome_msg = "    [   Welcome back!   ]    "
+    local username = require("plugins.components.user").UserName
+    if username ~= nil then
+        welcome_msg = "    [   Welcome back, " .. username .. "!   ]    "
+    end
+
+    -- Alpha layout
+    local sections = {}
+    sections.logo = { type = "group", val = get_logo() }
+    sections.buttons = {
         type = "group",
         val = {
             button("l", "󰑙  Last project (" .. last_session .. ")",
@@ -153,8 +146,8 @@ local function alpha_config()
             spacing = 1,
         },
     }
-    section.welcome = { type = "text", val = welcome_msg, opts = { hl = "SectionPurple", position = "center" } }
-    section.stat = { type = "text", val = get_stats(0), opts = { hl = "SectionPurple", position = "center" } }
+    sections.welcome = { type = "text", val = welcome_msg, opts = { hl = "SectionPurple", position = "center" } }
+    sections.stat = { type = "text", val = get_stats(0), opts = { hl = "SectionPurple", position = "center" } }
 
     -- for updating section.stat
     vim.api.nvim_create_autocmd("User", {
@@ -163,31 +156,47 @@ local function alpha_config()
         callback = function()
             local stats = require("lazy").stats()
             local ms = (math.floor(stats.startuptime * 100 + 0.5) / 100)
-            section.stat.val = get_stats(ms)
+            sections.stat.val = get_stats(ms)
             pcall(vim.cmd.AlphaRedraw)
         end,
     })
 
-    require 'alpha'.setup({
-        layout = {
-            { type = "padding", val = 6 },
-            section.logo,
-            { type = "padding", val = 2 },
-            section.welcome,
-            { type = "padding", val = 2 },
-            section.buttons,
-            { type = "padding", val = 2 },
-            section.stat,
-            { type = "padding", val = 22 },
-        },
-        opts = {
-            margin = 5
-        }
-    })
+    local layout = {
+        { type = "padding", val = 6 },
+        sections.logo,
+        { type = "padding", val = 2 },
+        sections.welcome,
+        { type = "padding", val = 2 },
+        sections.buttons,
+        { type = "padding", val = 2 },
+        sections.stat,
+        { type = "padding", val = 22 },
+    }
+
+    return layout
 end
 
 return {
     'goolord/alpha-nvim',
     lazy = false,
-    config = alpha_config,
+    config = function()
+        -- setting up alpha.nvim
+        vim.cmd [[
+        autocmd User AlphaReady set laststatus=0
+        autocmd User AlphaClosed set laststatus=3
+        hi Normal guibg=NONE
+        hi CursorLineNr guibg=NONE
+        ]]
+
+        -- Highlight
+        vim.api.nvim_set_hl(0, "SectionPurple", { fg = "#C147E9", bg = nil })
+        vim.api.nvim_set_hl(0, "SectionWhite", { fg = "#abb2bf", bg = nil })
+
+        require 'alpha'.setup({
+            layout = get_layout(),
+            opts = {
+                margin = 5
+            }
+        })
+    end,
 }

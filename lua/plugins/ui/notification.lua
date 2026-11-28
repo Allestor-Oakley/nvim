@@ -10,6 +10,7 @@ return {
             })
             ---@diagnostic disable-next-line: duplicate-set-field
             vim.notify = function(msg, ...)
+                -- Guard to filter out unwanted notifications
                 if
                     msg
                     and (
